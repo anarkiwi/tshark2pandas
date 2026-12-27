@@ -8,3 +8,12 @@ jobs:
     - name: build 
       run: |
         sudo apt-get update && sudo apt-get install -qy python3-dev tshark make g++ && sudo pip3 install -U -r requirements.txt && sudo pip3 install -U -r test-requirements.txt && cd tshark2pandas && make && cd .. && sudo python3 setup.py install && pytest
+  ci:
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+    - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      run: exit 1
